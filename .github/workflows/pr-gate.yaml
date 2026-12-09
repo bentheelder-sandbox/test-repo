@@ -1,0 +1,25 @@
+name: pr-gate
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, labeled]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  pr-gate:
+    if: >-
+      github.actor != 'bentheelder-sandbox-owners-bot[bot]' &&
+      github.actor != 'bentheelder-sandbox-merge-bot[bot]'
+    uses: bentheelder-sandbox/github-automation/.github/workflows/pr-gate.yaml@c3caefb5a242e5536cfc66bf73b8465317d19765
+    with:
+      automation_repo: bentheelder-sandbox/github-automation
+      automation_ref: c3caefb5a242e5536cfc66bf73b8465317d19765
+      dry_run: true

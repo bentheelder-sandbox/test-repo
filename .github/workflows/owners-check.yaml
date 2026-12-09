@@ -1,0 +1,29 @@
+name: owners-check
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled, edited]
+  merge_group:
+    types: [checks_requested]
+  workflow_run:
+    workflows: [owners-review-trigger]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha || github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  owners-check:
+    if: >-
+      github.event_name == 'merge_group' ||
+      (github.actor != 'bentheelder-sandbox-owners-bot[bot]' &&
+       github.actor != 'bentheelder-sandbox-merge-bot[bot]')
+    uses: bentheelder-sandbox/github-automation/.github/workflows/owners-check.yaml@c3caefb5a242e5536cfc66bf73b8465317d19765
+    with:
+      automation_repo: bentheelder-sandbox/github-automation
+      automation_ref: c3caefb5a242e5536cfc66bf73b8465317d19765
+    secrets:
+      app_id: ${{ secrets.OWNERS_BOT_APP_ID }}
+      app_private_key: ${{ secrets.OWNERS_BOT_PRIVATE_KEY }}

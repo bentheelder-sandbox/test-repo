@@ -1,0 +1,39 @@
+name: merge-queue
+on:
+  check_run:
+    types: [completed]
+  workflow_run:
+    workflows: [pr-workflow]
+    types: [completed]
+  pull_request_target:
+    types: [labeled, unlabeled, ready_for_review, converted_to_draft]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.event.check_run.head_sha || github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  merge-queue:
+    if: >-
+      github.actor != 'bentheelder-sandbox-merge-bot[bot]' &&
+      ((github.event_name == 'check_run' &&
+        github.event.check_run.name == 'owners' &&
+        github.event.check_run.app.slug == 'bentheelder-sandbox-owners-bot') ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.conclusion == 'success') ||
+       (github.event_name == 'pull_request_target' &&
+        github.actor != 'bentheelder-sandbox-owners-bot[bot]' &&
+        (github.event.action == 'ready_for_review' ||
+         github.event.action == 'converted_to_draft' ||
+         github.event.label.name == 'do-not-merge/hold')))
+    uses: bentheelder-sandbox/github-automation/.github/workflows/merge-queue.yaml@c3caefb5a242e5536cfc66bf73b8465317d19765
+    with:
+      automation_repo: bentheelder-sandbox/github-automation
+      automation_ref: c3caefb5a242e5536cfc66bf73b8465317d19765
+      branches: main
+      owners_app_id: "6136765"
+    secrets:
+      app_id: ${{ secrets.MERGE_BOT_APP_ID }}
+      app_private_key: ${{ secrets.MERGE_BOT_PRIVATE_KEY }}

@@ -1,0 +1,3 @@
+# Area OWNERS for pkg/net (used to test non-Write Triage area approvals).
+approvers:
+  - moficodes

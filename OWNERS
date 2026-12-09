@@ -1,0 +1,5 @@
+# Root OWNERS for bentheelder-sandbox/test-repo.
+approvers:
+  - BenTheElder
+reviewers:
+  - moficodes

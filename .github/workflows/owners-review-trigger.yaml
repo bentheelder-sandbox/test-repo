@@ -1,0 +1,12 @@
+name: owners-review-trigger
+on:
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions: {}
+
+jobs:
+  trigger:
+    if: false
+    runs-on: ubuntu-latest
+    steps: []

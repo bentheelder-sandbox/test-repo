@@ -1,0 +1,26 @@
+name: retest
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  actions: write
+
+jobs:
+  retest:
+    if: >-
+      github.event.issue.pull_request &&
+      github.actor != 'bentheelder-sandbox-owners-bot[bot]' &&
+      github.actor != 'bentheelder-sandbox-merge-bot[bot]' &&
+      !endsWith(github.actor, '[bot]') &&
+      (contains(github.event.comment.body, '/retest') ||
+       contains(github.event.comment.body, '/ok-to-test') ||
+       contains(github.event.comment.body, '/hold') ||
+       contains(github.event.comment.body, '/unhold'))
+    uses: bentheelder-sandbox/github-automation/.github/workflows/retest.yaml@c3caefb5a242e5536cfc66bf73b8465317d19765
+    with:
+      automation_repo: bentheelder-sandbox/github-automation
+      automation_ref: c3caefb5a242e5536cfc66bf73b8465317d19765
