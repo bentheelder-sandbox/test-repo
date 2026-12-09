@@ -20,7 +20,7 @@ jobs:
        contains(github.event.comment.body, '/ok-to-test') ||
        contains(github.event.comment.body, '/hold') ||
        contains(github.event.comment.body, '/unhold'))
-    uses: bentheelder-sandbox/github-automation/.github/workflows/retest.yaml@c3caefb5a242e5536cfc66bf73b8465317d19765
+    uses: bentheelder-sandbox/github-automation/.github/workflows/retest.yaml@33e3bce15e5e27ab27381e411885bc38cd762721
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: c3caefb5a242e5536cfc66bf73b8465317d19765
+      automation_ref: 33e3bce15e5e27ab27381e411885bc38cd762721

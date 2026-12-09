@@ -18,8 +18,8 @@ jobs:
     if: >-
       github.actor != 'bentheelder-sandbox-owners-bot[bot]' &&
       github.actor != 'bentheelder-sandbox-merge-bot[bot]'
-    uses: bentheelder-sandbox/github-automation/.github/workflows/pr-gate.yaml@c3caefb5a242e5536cfc66bf73b8465317d19765
+    uses: bentheelder-sandbox/github-automation/.github/workflows/pr-gate.yaml@33e3bce15e5e27ab27381e411885bc38cd762721
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: c3caefb5a242e5536cfc66bf73b8465317d19765
+      automation_ref: 33e3bce15e5e27ab27381e411885bc38cd762721
       dry_run: true
