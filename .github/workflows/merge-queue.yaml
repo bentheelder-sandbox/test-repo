@@ -10,29 +10,32 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.event.check_run.head_sha || github.event.workflow_run.head_sha || github.sha }}
-  cancel-in-progress: false
-
 jobs:
   merge-queue:
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.event.check_run.head_sha || github.event.workflow_run.head_sha || github.sha }}
+      cancel-in-progress: false
     if: >-
       github.actor != 'bentheelder-sandbox-merge-bot[bot]' &&
       ((github.event_name == 'check_run' &&
         github.event.check_run.name == 'owners' &&
-        github.event.check_run.app.slug == 'bentheelder-sandbox-owners-bot') ||
+        github.event.check_run.app.id == 6136765 &&
+        !startsWith(github.event.check_run.check_suite.head_branch, 'gh-readonly-queue/')) ||
        (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.name == 'pr-workflow' &&
+        github.event.workflow_run.path == '.github/workflows/pr-workflow.yaml' &&
+        github.event.workflow_run.event == 'pull_request' &&
         github.event.workflow_run.conclusion == 'success') ||
        (github.event_name == 'pull_request_target' &&
         github.actor != 'bentheelder-sandbox-owners-bot[bot]' &&
         (github.event.action == 'ready_for_review' ||
          github.event.action == 'converted_to_draft' ||
          github.event.label.name == 'DO NOT MERGE')))
-    uses: bentheelder-sandbox/github-automation/.github/workflows/merge-queue.yaml@b90c069c4dd40df4e442f80c0fa8ee282e67dbb3
+    uses: bentheelder-sandbox/github-automation/.github/workflows/merge-queue.yaml@a0ef9a12d5645c15b19b3ba37abca3be885a0c34
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: b90c069c4dd40df4e442f80c0fa8ee282e67dbb3
-      branches: main
+      automation_ref: a0ef9a12d5645c15b19b3ba37abca3be885a0c34
+      branches: main,release-*,!release-0.*,!release-1.0
       owners_app_id: "6136765"
     secrets:
       client_id: ${{ secrets.MERGE_BOT_CLIENT_ID }}
