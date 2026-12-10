@@ -31,12 +31,10 @@ jobs:
         (github.event.action == 'ready_for_review' ||
          github.event.action == 'converted_to_draft' ||
          github.event.label.name == 'DO NOT MERGE')))
-    uses: bentheelder-sandbox/github-automation/.github/workflows/merge-queue.yaml@a0ef9a12d5645c15b19b3ba37abca3be885a0c34
+    uses: bentheelder-sandbox/github-automation/.github/workflows/merge-queue.yaml@v1
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: a0ef9a12d5645c15b19b3ba37abca3be885a0c34
+      automation_ref: v1
       branches: main,release-*,!release-0.*,!release-1.0
       owners_app_id: "6136765"
-    secrets:
-      client_id: ${{ secrets.MERGE_BOT_CLIENT_ID }}
-      app_private_key: ${{ secrets.MERGE_BOT_PRIVATE_KEY }}
+    secrets: inherit

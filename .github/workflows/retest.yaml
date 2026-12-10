@@ -17,7 +17,7 @@ jobs:
       !endsWith(github.actor, '[bot]') &&
       (contains(github.event.comment.body, '/retest') ||
        contains(github.event.comment.body, '/ok-to-test'))
-    uses: bentheelder-sandbox/github-automation/.github/workflows/retest.yaml@a0ef9a12d5645c15b19b3ba37abca3be885a0c34
+    uses: bentheelder-sandbox/github-automation/.github/workflows/retest.yaml@v1
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: a0ef9a12d5645c15b19b3ba37abca3be885a0c34
+      automation_ref: v1

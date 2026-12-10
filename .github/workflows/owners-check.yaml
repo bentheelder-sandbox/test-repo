@@ -27,11 +27,9 @@ jobs:
          github.event.workflow_run.name == 'owners-review-trigger' &&
          github.event.workflow_run.path == '.github/workflows/owners-review-trigger.yaml' &&
          github.event.workflow_run.event == 'pull_request_review')))
-    uses: bentheelder-sandbox/github-automation/.github/workflows/owners-check.yaml@a0ef9a12d5645c15b19b3ba37abca3be885a0c34
+    uses: bentheelder-sandbox/github-automation/.github/workflows/owners-check.yaml@v1
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: a0ef9a12d5645c15b19b3ba37abca3be885a0c34
+      automation_ref: v1
       branches: main,release-*,!release-0.*,!release-1.0
-    secrets:
-      client_id: ${{ secrets.OWNERS_BOT_CLIENT_ID }}
-      app_private_key: ${{ secrets.OWNERS_BOT_PRIVATE_KEY }}
+    secrets: inherit
