@@ -20,10 +20,10 @@ jobs:
       github.event_name == 'merge_group' ||
       (github.actor != 'bentheelder-sandbox-owners-bot[bot]' &&
        github.actor != 'bentheelder-sandbox-merge-bot[bot]')
-    uses: bentheelder-sandbox/github-automation/.github/workflows/owners-check.yaml@33e3bce15e5e27ab27381e411885bc38cd762721
+    uses: bentheelder-sandbox/github-automation/.github/workflows/owners-check.yaml@b90c069c4dd40df4e442f80c0fa8ee282e67dbb3
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: 33e3bce15e5e27ab27381e411885bc38cd762721
+      automation_ref: b90c069c4dd40df4e442f80c0fa8ee282e67dbb3
     secrets:
       client_id: ${{ secrets.OWNERS_BOT_CLIENT_ID }}
       app_private_key: ${{ secrets.OWNERS_BOT_PRIVATE_KEY }}

@@ -27,11 +27,11 @@ jobs:
         github.actor != 'bentheelder-sandbox-owners-bot[bot]' &&
         (github.event.action == 'ready_for_review' ||
          github.event.action == 'converted_to_draft' ||
-         github.event.label.name == 'do-not-merge/hold')))
-    uses: bentheelder-sandbox/github-automation/.github/workflows/merge-queue.yaml@33e3bce15e5e27ab27381e411885bc38cd762721
+         github.event.label.name == 'DO NOT MERGE')))
+    uses: bentheelder-sandbox/github-automation/.github/workflows/merge-queue.yaml@b90c069c4dd40df4e442f80c0fa8ee282e67dbb3
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: 33e3bce15e5e27ab27381e411885bc38cd762721
+      automation_ref: b90c069c4dd40df4e442f80c0fa8ee282e67dbb3
       branches: main
       owners_app_id: "6136765"
     secrets:

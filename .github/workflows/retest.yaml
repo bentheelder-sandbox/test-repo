@@ -5,7 +5,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
   pull-requests: read
   actions: write
 
@@ -17,10 +16,8 @@ jobs:
       github.actor != 'bentheelder-sandbox-merge-bot[bot]' &&
       !endsWith(github.actor, '[bot]') &&
       (contains(github.event.comment.body, '/retest') ||
-       contains(github.event.comment.body, '/ok-to-test') ||
-       contains(github.event.comment.body, '/hold') ||
-       contains(github.event.comment.body, '/unhold'))
-    uses: bentheelder-sandbox/github-automation/.github/workflows/retest.yaml@33e3bce15e5e27ab27381e411885bc38cd762721
+       contains(github.event.comment.body, '/ok-to-test'))
+    uses: bentheelder-sandbox/github-automation/.github/workflows/retest.yaml@b90c069c4dd40df4e442f80c0fa8ee282e67dbb3
     with:
       automation_repo: bentheelder-sandbox/github-automation
-      automation_ref: 33e3bce15e5e27ab27381e411885bc38cd762721
+      automation_ref: b90c069c4dd40df4e442f80c0fa8ee282e67dbb3
