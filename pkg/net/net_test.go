@@ -7,3 +7,9 @@ func TestHello(t *testing.T) {
 		t.Fatalf("expected %q, but got %q", "hello substrate", got)
 	}
 }
+
+func TestPing(t *testing.T) {
+	if got := Ping(); got != "pong" {
+		t.Fatalf("expected %q, but got %q", "pong", got)
+	}
+}
