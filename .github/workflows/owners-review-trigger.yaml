@@ -1,3 +1,4 @@
+# 0-runner trigger that emits workflow_run for owners-check.
 name: owners-review-trigger
 on:
   pull_request_review:
