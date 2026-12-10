@@ -9,4 +9,5 @@ jobs:
   trigger:
     if: false
     runs-on: ubuntu-latest
-    steps: []
+    steps:
+      - run: "true"
