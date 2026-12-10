@@ -1,19 +1,21 @@
 name: merge-queue
 on:
   check_run:
-    types: [completed]
+    types: [created, completed]
   workflow_run:
     workflows: [pr-workflow]
     types: [completed]
   pull_request_target:
     types: [labeled, unlabeled, ready_for_review, converted_to_draft]
+  issue_comment:
+    types: [created]
 
 permissions: {}
 
 jobs:
   merge-queue:
     concurrency:
-      group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.event.check_run.head_sha || github.event.workflow_run.head_sha || github.sha }}
+      group: ${{ github.workflow }}-${{ github.event.pull_request.head.sha || github.event.check_run.head_sha || github.event.workflow_run.head_sha || (github.event.issue.number && format('pr-{0}', github.event.issue.number)) || github.sha }}
       cancel-in-progress: false
     if: >-
       github.actor != 'bentheelder-sandbox-merge-bot[bot]' &&
@@ -30,7 +32,13 @@ jobs:
         github.actor != 'bentheelder-sandbox-owners-bot[bot]' &&
         (github.event.action == 'ready_for_review' ||
          github.event.action == 'converted_to_draft' ||
-         github.event.label.name == 'DO NOT MERGE')))
+         github.event.label.name == 'DO NOT MERGE')) ||
+       (github.event_name == 'issue_comment' &&
+        github.event.action == 'created' &&
+        github.event.issue.pull_request &&
+        github.actor != 'bentheelder-sandbox-owners-bot[bot]' &&
+        !endsWith(github.actor, '[bot]') &&
+        contains(github.event.comment.body, '/enqueue')))
     uses: bentheelder-sandbox/github-automation/.github/workflows/merge-queue.yaml@v1
     with:
       automation_repo: bentheelder-sandbox/github-automation
