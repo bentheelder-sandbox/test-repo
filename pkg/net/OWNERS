@@ -2,3 +2,4 @@
 approvers:
   - moficodes
   - thockin
+# Fork negative test: editing any OWNERS file requires a root approver.
