@@ -1,3 +1,17 @@
+# Copyright 2026 The Agent Substrate Authors
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 name: automation-nudge
 on:
   pull_request_target:
@@ -10,7 +24,7 @@ on:
   issue_comment:
     types: [created]
   push:
-    branches: [main]
+    branches: [main, 'release-*', '!release-0.*', '!release-1.0']
     paths: ['**/OWNERS']
 
 permissions: {}
@@ -36,90 +50,12 @@ jobs:
            github.event.workflow_run.conclusion == 'success'))) ||
         (github.event_name == 'issue_comment' &&
          github.event.action == 'created' &&
-         github.event.issue.pull_request &&
+         github.event.issue.pull_request != null &&
          !endsWith(github.actor, '[bot]') &&
          contains(github.event.comment.body, '/enqueue'))))
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Mint actions:write doorbell token for automation-runner only
-        id: nudge-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ secrets.AUTOMATION_NUDGE_CLIENT_ID }}
-          private-key: ${{ secrets.AUTOMATION_NUDGE_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: automation-runner
-          permission-actions: write
-      - name: Dispatch reconcile on automation-runner
-        env:
-          GH_TOKEN: ${{ steps.nudge-token.outputs.token }}
-          OWNER: ${{ github.repository_owner }}
-          REPO: ${{ github.event.repository.name }}
-          EVENT_NAME: ${{ github.event_name }}
-          ACTION: ${{ github.event.action }}
-          WR_PATH: ${{ github.event.workflow_run.path }}
-          PR_NUM: ${{ github.event.pull_request.number || github.event.issue.number }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
-          PR_BEFORE: ${{ github.event.before }}
-          WR_HEAD: ${{ github.event.workflow_run.head_sha }}
-          MG_BASE: ${{ github.event.merge_group.base_ref }}
-          MG_HEAD: ${{ github.event.merge_group.head_sha }}
-        run: |
-          set -euo pipefail
-          mode=""
-          head_sha=""
-          before_sha=""
-          pr=""
-          base_ref=""
-          mg_head=""
-          case "${EVENT_NAME}" in
-            merge_group)
-              mode="merge-group"
-              base_ref="${MG_BASE}"
-              mg_head="${MG_HEAD}"
-              ;;
-            push)
-              mode="sweep"
-              ;;
-            issue_comment)
-              mode="merge-queue"
-              pr="${PR_NUM}"
-              ;;
-            workflow_run)
-              head_sha="${WR_HEAD}"
-              if [[ "${WR_PATH}" == ".github/workflows/pr-workflow.yaml" ]]; then
-                mode="merge-queue"
-              else
-                mode="reconcile"
-              fi
-              ;;
-            pull_request_target)
-              head_sha="${PR_HEAD}"
-              if [[ "${ACTION}" != "closed" ]]; then
-                pr="${PR_NUM}"
-              fi
-              if [[ "${ACTION}" == "ready_for_review" || "${ACTION}" == "converted_to_draft" ]]; then
-                mode="merge-queue"
-              else
-                mode="reconcile"
-                if [[ "${ACTION}" == "synchronize" ]]; then
-                  before_sha="${PR_BEFORE}"
-                fi
-              fi
-              ;;
-            *)
-              >&2 echo "unexpected event: ${EVENT_NAME}"
-              exit 1
-              ;;
-          esac
-          payload="$(jq -n \
-            --arg mode "${mode}" \
-            --arg repo "${REPO}" \
-            --arg head_sha "${head_sha}" \
-            --arg before_sha "${before_sha}" \
-            --arg pr "${pr}" \
-            --arg base_ref "${base_ref}" \
-            --arg mg_head "${mg_head}" \
-            '{ref: "main", inputs: {mode: $mode, repo: $repo, head_sha: $head_sha, before_sha: $before_sha, pr: $pr, base_ref: $base_ref, merge_group_head: $mg_head}}')"
-          gh api --method POST "repos/${OWNER}/automation-runner/actions/workflows/reconcile.yaml/dispatches" --input - <<<"${payload}"
+    uses: bentheelder-sandbox/github-automation/.github/workflows/nudge.yaml@v1
+    with:
+      ci_workflows: .github/workflows/pr-workflow.yaml
+    secrets:
+      AUTOMATION_NUDGE_CLIENT_ID: ${{ secrets.AUTOMATION_NUDGE_CLIENT_ID }}
+      AUTOMATION_NUDGE_PRIVATE_KEY: ${{ secrets.AUTOMATION_NUDGE_PRIVATE_KEY }}
