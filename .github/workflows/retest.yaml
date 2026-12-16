@@ -42,4 +42,5 @@ jobs:
        contains(github.event.comment.body, '/ok-to-test'))
     uses: bentheelder-sandbox/github-automation/.github/workflows/retest.yaml@v1
     with:
+      automation_repo: bentheelder-sandbox/github-automation
       automation_ref: v1
