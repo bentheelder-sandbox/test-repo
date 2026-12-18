@@ -3,3 +3,4 @@ approvers:
   - BenTheElder
 reviewers:
   - moficodes
+# live test: OWNERS path cannot be self-approved
